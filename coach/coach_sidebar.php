@@ -15,4 +15,8 @@
                 <i class="fas fa-graduation-cap w-5"></i>
                 <span>My Courses</span>
             </a>
+            <a href="profile.php" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors <?php echo basename($_SERVER['PHP_SELF']) == 'profile.php' ? 'bg-brandGreen/10 text-brandGreen font-bold' : ''; ?>">
+                <i class="fas fa-id-card w-5"></i>
+                <span>My Profile</span>
+            </a>
         </nav>

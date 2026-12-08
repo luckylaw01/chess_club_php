@@ -337,9 +337,21 @@ foreach($tournaments as $t) {
                                 class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
                         <div class="space-y-2">
-                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Date of Birth</label>
-                            <input type="date" name="date_of_birth" id="regDob" required
-                                value="<?php echo htmlspecialchars($user_info['date_of_birth'] ?? ''); ?>"
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Email Address</label>
+                            <input type="email" name="email" id="regEmail" required placeholder="john@example.com"
+                                value="<?php echo htmlspecialchars($user_info['email'] ?? ''); ?>"
+                                class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Phone Number</label>
+                            <input type="tel" name="phone" id="regPhone" placeholder="0712345678"
+                                value="<?php echo htmlspecialchars($user_info['phone_number'] ?? ''); ?>"
+                                class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Date of Birth (DD.MM.YYYY)</label>
+                            <input type="text" name="date_of_birth" id="regDob" required placeholder="DD.MM.YYYY" maxlength="10" oninput="formatDateInput(this)"
+                                value="<?php echo !empty($user_info['date_of_birth']) ? date('d.m.Y', strtotime($user_info['date_of_birth'])) : ''; ?>"
                                 class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
                         <div class="space-y-2">
@@ -365,7 +377,7 @@ foreach($tournaments as $t) {
                             </select>
                         </div>
                         <div class="space-y-2">
-                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Guardian Phone</label>
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Guardian Phone (Under 18)</label>
                             <input type="tel" name="guardian_phone" id="regGuardianPhone" placeholder="0712345678"
                                 class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
@@ -378,20 +390,28 @@ foreach($tournaments as $t) {
                             <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Team Name</label>
                             <input type="text" name="team_name" placeholder="Team Titans" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
-                        <div class="space-y-2 md:col-span-2">
+                        <div class="space-y-2">
                             <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Contact Name</label>
-                            <input type="text" name="team_contact_name" placeholder="Organizer Name" value="<?php echo htmlspecialchars($user_info['full_name'] ?? ''); ?>" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                            <input type="text" name="team_contact_name" id="regTeamContactName" placeholder="Organizer Name" value="<?php echo htmlspecialchars($user_info['full_name'] ?? ''); ?>" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
-                        <div class="space-y-2 md:col-span-2">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Contact Email</label>
+                            <input type="email" name="team_contact_email" id="regTeamContactEmail" placeholder="contact@example.com" value="<?php echo htmlspecialchars($user_info['email'] ?? ''); ?>" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Contact Phone</label>
+                            <input type="tel" name="team_contact_phone" id="regTeamContactPhone" placeholder="0712345678" value="<?php echo htmlspecialchars($user_info['phone_number'] ?? ''); ?>" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                        </div>
+                        <div class="space-y-2">
                             <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest px-1">Declared Participants</label>
-                            <input type="number" name="declared_participant_count" min="1" value="1" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
+                            <input type="number" name="declared_participant_count" id="regDeclaredParticipantCount" min="1" max="50" value="1" oninput="syncParticipantRowsFromDeclared()" onchange="syncParticipantRowsFromDeclared()" class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-900 dark:text-white focus:ring-2 focus:ring-brandGreen/50 transition-all font-semibold">
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 flex-wrap">
                         <div>
                             <h3 class="text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">Participants</h3>
-                            <p class="text-xs text-slate-500">Add one row per team member. Under-18 players need guardian phone numbers.</p>
+                            <p class="text-xs text-slate-500">Add one row per team member. Enter DOB as DD.MM.YYYY (e.g. 15.08.2012).</p>
                         </div>
                         <button type="button" onclick="addParticipantRow()" class="px-5 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-brandGreen text-white shadow-lg">Add Participant</button>
                     </div>
@@ -401,7 +421,7 @@ foreach($tournaments as $t) {
                             <thead class="bg-slate-50 dark:bg-slate-800/50">
                                 <tr>
                                     <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Name</th>
-                                    <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">DOB</th>
+                                    <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">DOB (DD.MM.YYYY)</th>
                                     <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Gender</th>
                                     <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Category</th>
                                     <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Guardian Phone</th>
@@ -580,11 +600,37 @@ foreach($tournaments as $t) {
             }
         }
 
+        function formatDateToDDMMYYYY(val) {
+            if (!val) return '';
+            const match = String(val).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                return `${match[3]}.${match[2]}.${match[1]}`;
+            }
+            return val;
+        }
+
+        function formatDateInput(el) {
+            let val = el.value.replace(/[^0-9]/g, '');
+            if (val.length > 8) val = val.substring(0, 8);
+            let formatted = '';
+            if (val.length > 0) {
+                formatted = val.substring(0, 2);
+            }
+            if (val.length >= 3) {
+                formatted += '.' + val.substring(2, 4);
+            }
+            if (val.length >= 5) {
+                formatted += '.' + val.substring(4, 8);
+            }
+            el.value = formatted;
+        }
+
         function participantRowMarkup(index, data = {}) {
+            const formattedDob = formatDateToDDMMYYYY(data.date_of_birth ?? '');
             return `
                 <tr class="align-top">
                     <td class="px-3 py-3"><input type="text" name="participants[${index}][full_name]" value="${data.full_name ?? ''}" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border-none px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white" placeholder="Player name"></td>
-                    <td class="px-3 py-3"><input type="date" name="participants[${index}][date_of_birth]" value="${data.date_of_birth ?? ''}" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border-none px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white"></td>
+                    <td class="px-3 py-3"><input type="text" name="participants[${index}][date_of_birth]" value="${formattedDob}" oninput="formatDateInput(this)" placeholder="DD.MM.YYYY" maxlength="10" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border-none px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white"></td>
                     <td class="px-3 py-3">
                         <select name="participants[${index}][gender]" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border-none px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white appearance-none">
                             <option value="">Choose</option>
@@ -612,13 +658,61 @@ foreach($tournaments as $t) {
                 </tr>`;
         }
 
+        function syncParticipantRowsFromDeclared() {
+            const input = document.getElementById('regDeclaredParticipantCount');
+            if (!input) return;
+
+            let targetCount = parseInt(input.value, 10);
+            if (isNaN(targetCount) || targetCount < 1) {
+                return; // User is currently editing or cleared the input temporarily
+            }
+            if (targetCount > 50) {
+                targetCount = 50;
+                input.value = 50;
+            }
+
+            const body = document.getElementById('participantsBody');
+            let currentCount = body.children.length;
+
+            if (currentCount === 0) {
+                body.insertAdjacentHTML('beforeend', participantRowMarkup(0, currentUser ? {
+                    full_name: currentUser.full_name || ''
+                } : {}));
+                currentCount = 1;
+            }
+
+            while (currentCount < targetCount) {
+                body.insertAdjacentHTML('beforeend', participantRowMarkup(currentCount, {}));
+                currentCount++;
+            }
+
+            while (currentCount > targetCount && currentCount > 1) {
+                body.lastElementChild.remove();
+                currentCount--;
+            }
+
+            refreshParticipantIndexes();
+        }
+
         function ensureParticipantRow() {
             const body = document.getElementById('participantsBody');
+            const countInput = document.getElementById('regDeclaredParticipantCount');
+            const targetCount = countInput ? (parseInt(countInput.value, 10) || 1) : 1;
+
             if (!body.children.length) {
                 body.insertAdjacentHTML('beforeend', participantRowMarkup(0, currentUser ? {
                     full_name: currentUser.full_name || ''
                 } : {}));
             }
+
+            while (body.children.length < targetCount) {
+                body.insertAdjacentHTML('beforeend', participantRowMarkup(body.children.length, {}));
+            }
+            while (body.children.length > targetCount && body.children.length > 1) {
+                body.lastElementChild.remove();
+            }
+
+            refreshParticipantIndexes();
         }
 
         function refreshParticipantIndexes() {
@@ -633,6 +727,11 @@ foreach($tournaments as $t) {
         function addParticipantRow(values = {}) {
             const body = document.getElementById('participantsBody');
             body.insertAdjacentHTML('beforeend', participantRowMarkup(body.children.length, values));
+            const countInput = document.getElementById('regDeclaredParticipantCount');
+            if (countInput) {
+                countInput.value = body.children.length;
+            }
+            refreshParticipantIndexes();
         }
 
         function removeParticipantRow(button) {
@@ -642,6 +741,10 @@ foreach($tournaments as $t) {
             }
             button.closest('tr').remove();
             refreshParticipantIndexes();
+            const countInput = document.getElementById('regDeclaredParticipantCount');
+            if (countInput) {
+                countInput.value = body.children.length;
+            }
         }
 
         function openRegistrationModal(tournament) {
@@ -652,8 +755,14 @@ foreach($tournaments as $t) {
 
             if (currentUser) {
                 if (document.getElementById('regFullName').value === '') document.getElementById('regFullName').value = currentUser.full_name || '';
-                if (document.getElementById('regDob').value === '') document.getElementById('regDob').value = currentUser.date_of_birth || '';
+                if (document.getElementById('regEmail') && document.getElementById('regEmail').value === '') document.getElementById('regEmail').value = currentUser.email || '';
+                if (document.getElementById('regPhone') && document.getElementById('regPhone').value === '') document.getElementById('regPhone').value = currentUser.phone_number || '';
+                if (document.getElementById('regDob').value === '') document.getElementById('regDob').value = formatDateToDDMMYYYY(currentUser.date_of_birth || '');
                 if (document.getElementById('regGender').value === '') document.getElementById('regGender').value = currentUser.gender || '';
+
+                if (document.getElementById('regTeamContactName') && document.getElementById('regTeamContactName').value === '') document.getElementById('regTeamContactName').value = currentUser.full_name || '';
+                if (document.getElementById('regTeamContactEmail') && document.getElementById('regTeamContactEmail').value === '') document.getElementById('regTeamContactEmail').value = currentUser.email || '';
+                if (document.getElementById('regTeamContactPhone') && document.getElementById('regTeamContactPhone').value === '') document.getElementById('regTeamContactPhone').value = currentUser.phone_number || '';
             }
 
             setRegistrationMode(hasLoggedInUser ? 'individual' : 'team');
@@ -830,8 +939,14 @@ foreach($tournaments as $t) {
 
             // Pre-fill all fields in the Individual registration section
             document.getElementById('regFullName').value = user.full_name || '';
-            document.getElementById('regDob').value = user.date_of_birth || '';
+            if (document.getElementById('regEmail')) document.getElementById('regEmail').value = user.email || '';
+            if (document.getElementById('regPhone')) document.getElementById('regPhone').value = user.phone_number || '';
+            document.getElementById('regDob').value = formatDateToDDMMYYYY(user.date_of_birth || '');
             document.getElementById('regGender').value = user.gender || '';
+
+            if (document.getElementById('regTeamContactName')) document.getElementById('regTeamContactName').value = user.full_name || '';
+            if (document.getElementById('regTeamContactEmail')) document.getElementById('regTeamContactEmail').value = user.email || '';
+            if (document.getElementById('regTeamContactPhone')) document.getElementById('regTeamContactPhone').value = user.phone_number || '';
 
             // Transition registration mode to individual
             setRegistrationMode('individual');

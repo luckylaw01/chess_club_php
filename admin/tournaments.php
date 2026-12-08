@@ -342,9 +342,15 @@ $tournaments = $conn->query("SELECT * FROM tournaments ORDER BY event_date DESC"
         <h3 class="text-2xl font-black mb-2 uppercase tracking-tight">Registrations</h3>
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <p id="regTournamentTitle" class="text-brandGreen font-bold uppercase tracking-widest text-xs"></p>
-            <button onclick="openAddUserModal()" class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-xl hover:scale-105 active:scale-95 transition-all uppercase text-[10px] tracking-widest shadow-lg">
-                <i class="fas fa-user-plus mr-2"></i> Add Player
-            </button>
+            <div class="flex items-center gap-3">
+                <a id="exportExcelBtn" href="#" target="_blank"
+                   class="px-6 py-3 bg-emerald-600 text-white font-black rounded-xl hover:scale-105 active:scale-95 transition-all uppercase text-[10px] tracking-widest shadow-lg flex items-center gap-2">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </a>
+                <button onclick="openAddUserModal()" class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-xl hover:scale-105 active:scale-95 transition-all uppercase text-[10px] tracking-widest shadow-lg">
+                    <i class="fas fa-user-plus mr-2"></i> Add Player
+                </button>
+            </div>
         </div>
         
         <div id="regList" class="space-y-4">
@@ -436,6 +442,7 @@ function openAddUserModal() {
 async function viewRegistrations(tournamentId, title) {
     currentTournamentId = tournamentId;
     document.getElementById('regTournamentTitle').innerText = title;
+    document.getElementById('exportExcelBtn').href = `export_registrations.php?id=${tournamentId}`;
     document.getElementById('regModal').classList.remove('hidden');
     document.getElementById('regList').innerHTML = '<div class="flex items-center justify-center py-10"><i class="fas fa-circle-notch fa-spin text-3xl text-brandGreen"></i></div>';
 

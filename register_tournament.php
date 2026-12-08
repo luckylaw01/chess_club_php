@@ -60,14 +60,58 @@ function tournament_update_user_profile(mysqli $conn, int $userId, array $payloa
     $stmt->close();
 }
 
+function tournament_normalize_date(?string $rawDate): ?string
+{
+    if ($rawDate === null || trim($rawDate) === '') {
+        return null;
+    }
+
+    $trimmed = trim($rawDate);
+
+    // Support DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY
+    if (preg_match('/^(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{4})$/', $trimmed, $matches)) {
+        $day = (int)$matches[1];
+        $month = (int)$matches[2];
+        $year = (int)$matches[3];
+        if (checkdate($month, $day, $year)) {
+            return sprintf('%04d-%02d-%02d', $year, $month, $day);
+        }
+        return null;
+    }
+
+    // Support YYYY-MM-DD
+    if (preg_match('/^(\d{4})[\.\/\-](\d{1,2})[\.\/\-](\d{1,2})$/', $trimmed, $matches)) {
+        $year = (int)$matches[1];
+        $month = (int)$matches[2];
+        $day = (int)$matches[3];
+        if (checkdate($month, $day, $year)) {
+            return sprintf('%04d-%02d-%02d', $year, $month, $day);
+        }
+        return null;
+    }
+
+    // Fallback using strtotime
+    $time = strtotime($trimmed);
+    if ($time !== false) {
+        return date('Y-m-d', $time);
+    }
+
+    return null;
+}
+
 function tournament_calculate_age(?string $dateOfBirth, string $eventDate): ?int
 {
     if ($dateOfBirth === null || $dateOfBirth === '') {
         return null;
     }
 
+    $normalized = tournament_normalize_date($dateOfBirth);
+    if ($normalized === null) {
+        return null;
+    }
+
     try {
-        $birth = new DateTime($dateOfBirth);
+        $birth = new DateTime($normalized);
         $event = new DateTime($eventDate);
         return (int)$birth->diff($event)->y;
     } catch (Throwable $e) {
@@ -131,23 +175,57 @@ if ($registrationType === 'team') {
         tournament_json_response(['status' => 'error', 'message' => 'Please add at least one participant.']);
     }
 
+    if ($userId !== null) {
+        $userStmt = $conn->prepare('SELECT full_name, email, phone_number FROM users WHERE id = ? LIMIT 1');
+        if ($userStmt) {
+            $userStmt->bind_param('i', $userId);
+            $userStmt->execute();
+            $userRes = $userStmt->get_result();
+            if ($u = $userRes ? $userRes->fetch_assoc() : null) {
+                if ($teamContactEmail === '' && !empty($u['email'])) {
+                    $teamContactEmail = trim($u['email']);
+                }
+                if ($teamContactPhone === '' && !empty($u['phone_number'])) {
+                    $teamContactPhone = trim($u['phone_number']);
+                }
+                if ($teamContactName === '' && !empty($u['full_name'])) {
+                    $teamContactName = trim($u['full_name']);
+                }
+            }
+            $userStmt->close();
+        }
+    }
+
+    if ($teamContactEmail === '' && !empty($_SESSION['email'])) {
+        $teamContactEmail = trim($_SESSION['email']);
+    }
+
     foreach ($participants as $index => $participant) {
         $fullName = trim((string)($participant['full_name'] ?? ''));
         $email = trim((string)($participant['email'] ?? ''));
+        if ($email === '') {
+            $email = $teamContactEmail;
+        }
         $phone = trim((string)($participant['phone'] ?? ''));
-        $dateOfBirth = trim((string)($participant['date_of_birth'] ?? ''));
+        $guardianPhone = trim((string)($participant['guardian_phone'] ?? ''));
+        if ($phone === '') {
+            $phone = $guardianPhone !== '' ? $guardianPhone : $teamContactPhone;
+        }
+        $rawDob = trim((string)($participant['date_of_birth'] ?? ''));
+        $dateOfBirth = tournament_normalize_date($rawDob);
         $clubType = trim((string)($participant['club_type'] ?? 'chess'));
         $clubName = trim((string)($participant['club_name'] ?? ''));
         $gender = trim((string)($participant['gender'] ?? ''));
         $category = trim((string)($participant['category'] ?? 'Open'));
-        $guardianPhone = trim((string)($participant['guardian_phone'] ?? ''));
         $participantUserId = !empty($participant['user_id']) ? (int)$participant['user_id'] : null;
 
-        if ($fullName === '' || $dateOfBirth === '' || $gender === '' || $category === '') {
+        if ($fullName === '' || $rawDob === '' || $gender === '' || $category === '') {
             tournament_json_response(['status' => 'error', 'message' => 'Please complete all required participant details for the team registration.']);
         }
 
-
+        if ($dateOfBirth === null) {
+            tournament_json_response(['status' => 'error', 'message' => 'Invalid date of birth for "' . htmlspecialchars($fullName) . '". Please use DD.MM.YYYY format (e.g. 15.08.2012).']);
+        }
 
         $registrationRows[] = [
             'user_id' => $participantUserId,
@@ -189,19 +267,40 @@ if ($registrationType === 'team') {
 
     $fullName = trim((string)($_POST['full_name'] ?? ''));
     $email = trim((string)($_POST['email'] ?? ''));
+    if ($email === '' && !empty($user['email'])) {
+        $email = trim($user['email']);
+    }
+    if ($email === '' && !empty($_SESSION['email'])) {
+        $email = trim($_SESSION['email']);
+    }
+
+    $guardianPhone = trim((string)($_POST['guardian_phone'] ?? ''));
     $phone = trim((string)($_POST['phone'] ?? ''));
-    $dateOfBirth = trim((string)($_POST['date_of_birth'] ?? ''));
+    if ($phone === '' && $guardianPhone !== '') {
+        $phone = $guardianPhone;
+    }
+    if ($phone === '' && !empty($user['phone_number'])) {
+        $phone = trim($user['phone_number']);
+    }
+
+    $rawDob = trim((string)($_POST['date_of_birth'] ?? ''));
+    $dateOfBirth = tournament_normalize_date($rawDob);
     $clubType = trim((string)($_POST['club_type'] ?? 'chess'));
     $clubName = trim((string)($_POST['club_name'] ?? ''));
     $gender = trim((string)($_POST['gender'] ?? ''));
     $category = trim((string)($_POST['category'] ?? 'Open'));
-    $guardianPhone = trim((string)($_POST['guardian_phone'] ?? ''));
 
-    if ($fullName === '' || $dateOfBirth === '' || $gender === '' || $category === '') {
+    if ($fullName === '' || $rawDob === '' || $gender === '' || $category === '') {
         tournament_json_response(['status' => 'error', 'message' => 'Please complete all required fields.']);
     }
 
+    if ($dateOfBirth === null) {
+        tournament_json_response(['status' => 'error', 'message' => 'Please enter a valid date of birth in DD.MM.YYYY format (e.g. 15.08.2012).']);
+    }
 
+    if ($email === '') {
+        tournament_json_response(['status' => 'error', 'message' => 'Please provide an email address for your registration.']);
+    }
 
     $registrationRows[] = [
         'user_id' => $userId,
@@ -321,6 +420,14 @@ try {
         }
 
         $payerEmail = $registrationType === 'team' ? ($teamContactEmail !== '' ? $teamContactEmail : $primaryRow['email']) : $primaryRow['email'];
+        if ($payerEmail === '' && !empty($_SESSION['email'])) {
+            $payerEmail = trim($_SESSION['email']);
+        }
+
+        if (empty($payerEmail) || !filter_var($payerEmail, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception('A valid email address is required to proceed with payment. Please provide your email address.');
+        }
+
         $payerName = $registrationType === 'team' ? ($teamContactName !== '' ? $teamContactName : $teamName) : $primaryRow['full_name'];
 
         $callbackUrl = paystack_page_url('tournaments.php', ['status' => 'callback', 'reference' => $paymentReference]);

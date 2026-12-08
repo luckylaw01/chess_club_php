@@ -92,21 +92,23 @@ if ($res) {
                     <div>
                         <!-- Coach Header Info -->
                         <div class="flex items-center gap-6 mb-8">
-                            <div class="relative w-20 h-20 shrink-0">
+                            <a href="coach_profile.php?id=<?php echo $coach['id']; ?>" class="relative w-20 h-20 shrink-0 block group/avatar">
                                 <?php if (!empty($coach['profile_picture']) && file_exists(__DIR__ . '/' . $coach['profile_picture'])): ?>
-                                    <img src="<?php echo htmlspecialchars($coach['profile_picture']); ?>" alt="<?php echo htmlspecialchars($coach['full_name']); ?>" class="w-full h-full object-cover rounded-[24px] border-2 border-brandGreen">
+                                    <img src="<?php echo htmlspecialchars($coach['profile_picture']); ?>" alt="<?php echo htmlspecialchars($coach['full_name']); ?>" class="w-full h-full object-cover rounded-[24px] border-2 border-brandGreen group-hover/avatar:border-brandOrange transition-colors">
                                 <?php else: ?>
-                                    <div class="w-full h-full rounded-[24px] bg-<?php echo $color; ?>/10 text-<?php echo $color; ?> flex items-center justify-center text-3xl font-black border-2 border-dashed border-<?php echo $color; ?>/30">
+                                    <div class="w-full h-full rounded-[24px] bg-<?php echo $color; ?>/10 text-<?php echo $color; ?> flex items-center justify-center text-3xl font-black border-2 border-dashed border-<?php echo $color; ?>/30 group-hover/avatar:border-brandOrange transition-colors">
                                         <?php echo htmlspecialchars($initial); ?>
                                     </div>
                                 <?php endif; ?>
                                 <span class="absolute -bottom-1 -right-1 w-6 h-6 bg-slate-950 dark:bg-white text-white dark:text-black text-[9px] font-black rounded-lg flex items-center justify-center shadow">
                                     <?php echo $coach['elo_rating']; ?>
                                 </span>
-                            </div>
+                            </a>
                             
                             <div>
-                                <h3 class="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight"><?php echo htmlspecialchars($coach['full_name']); ?></h3>
+                                <a href="coach_profile.php?id=<?php echo $coach['id']; ?>" class="hover:text-brandGreen transition-colors">
+                                    <h3 class="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight"><?php echo htmlspecialchars($coach['full_name']); ?></h3>
+                                </a>
                                 <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1"><?php echo htmlspecialchars($title); ?></p>
                                 <p class="text-[10px] text-brandGreen font-bold uppercase tracking-widest mt-1"><i class="fas fa-star mr-1"></i> Peak ELO: <?php echo $coach['elo_rating']; ?></p>
                             </div>
@@ -134,10 +136,12 @@ if ($res) {
                     </div>
 
                     <!-- CTA -->
-                    <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                        <span class="text-[10px] text-slate-400 font-bold uppercase">Dynamic Private Syllabus available</span>
-                        <button onclick="openBookingModal('<?php echo htmlspecialchars($coach['full_name']); ?>')" class="px-6 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-brandGreen hover:text-white dark:hover:bg-brandGreen dark:hover:text-white text-slate-700 dark:text-slate-300 font-bold rounded-xl text-[10px] uppercase tracking-widest transition-all">
-                            Request Coaching
+                    <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <a href="coach_profile.php?id=<?php echo $coach['id']; ?>" class="px-5 py-3 border border-slate-200 dark:border-slate-700 hover:border-brandGreen text-slate-600 dark:text-slate-300 hover:text-brandGreen font-bold rounded-xl text-[10px] uppercase tracking-widest transition-all flex items-center gap-1.5">
+                            <i class="fas fa-user text-[9px]"></i> View Profile
+                        </a>
+                        <button onclick="openBookingModal('<?php echo htmlspecialchars($coach['full_name']); ?>')" class="px-5 py-3 bg-brandGreen text-white hover:bg-brandGreen/90 font-bold rounded-xl text-[10px] uppercase tracking-widest transition-all flex items-center gap-1.5">
+                            <i class="fas fa-calendar-check text-[9px]"></i> Request Coaching
                         </button>
                     </div>
                 </div>

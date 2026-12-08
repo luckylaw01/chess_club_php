@@ -132,6 +132,36 @@ include "admin_header.php";
                 </button>
             </div>
 
+            <!-- Membership Activation Section (edit mode only) -->
+            <div id="membershipSection" class="hidden">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">Membership</label>
+                <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 space-y-4">
+                    <!-- Status + expiry display -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span id="membership_status_dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                            <span id="membership_status_label" class="text-sm font-bold capitalize text-slate-700 dark:text-slate-200">—</span>
+                        </div>
+                        <span id="membership_renewal_label" class="text-xs text-slate-400 font-medium"></span>
+                    </div>
+                    <!-- Duration picker + apply -->
+                    <div class="flex gap-2">
+                        <select id="membership_duration"
+                            class="flex-grow px-4 py-2.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm font-bold focus:ring-2 focus:ring-brandGreen outline-none appearance-none">
+                            <option value="1m">Activate — 1 Month</option>
+                            <option value="3m">Activate — 3 Months</option>
+                            <option value="6m">Activate — 6 Months</option>
+                            <option value="1y">Activate — 1 Year</option>
+                            <option value="deactivate">Deactivate</option>
+                        </select>
+                        <button type="button" onclick="applyMembership()"
+                            class="px-5 py-2.5 bg-brandGreen text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-brandGreen/90 active:scale-95 transition-all shadow-md shadow-brandGreen/20 whitespace-nowrap">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="pt-4 flex gap-3">
                 <button type="submit" id="submitBtn" class="flex-grow py-4 bg-brandGreen text-white font-bold rounded-2xl hover:bg-brandGreen shadow-lg shadow-brandGreen/20 active:scale-95 transition-all uppercase text-[11px] tracking-widest">
                     Save Changes
@@ -201,7 +231,17 @@ include "admin_header.php";
         document.getElementById('edit_last_name').value = user.last_name || '';
         document.getElementById('edit_role').value = user.role;
         document.getElementById('edit_elo_rating').value = user.elo_rating;
-        
+
+        // Populate membership section
+        const statusDot   = document.getElementById('membership_status_dot');
+        const statusLabel = document.getElementById('membership_status_label');
+        const renewalLbl  = document.getElementById('membership_renewal_label');
+        const statusColors = { active: 'bg-emerald-500', inactive: 'bg-amber-400', expired: 'bg-red-400' };
+        const st = user.membership_status || 'inactive';
+        statusDot.className   = `w-2.5 h-2.5 rounded-full ${statusColors[st] || 'bg-slate-400'}`;
+        statusLabel.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+        renewalLbl.textContent  = user.renewal_date ? `Expires: ${user.renewal_date}` : 'No expiry set';
+        document.getElementById('membershipSection').classList.remove('hidden');
         let previewImg = document.getElementById('profile_preview');
         if (user.profile_picture) {
             previewImg.src = "../" + user.profile_picture;
@@ -214,6 +254,7 @@ include "admin_header.php";
         if (parseInt(user.id) === <?php echo (int)$_SESSION['id']; ?>) {
             document.getElementById('deleteBtn').classList.add('hidden');
             document.getElementById('sendPasswordContainer').classList.add('hidden');
+            document.getElementById('membershipSection').classList.add('hidden');
         } else {
             document.getElementById('deleteBtn').classList.remove('hidden');
             document.getElementById('sendPasswordContainer').classList.remove('hidden');
@@ -233,6 +274,7 @@ include "admin_header.php";
         
         document.getElementById('deleteBtn').classList.add('hidden');
         document.getElementById('sendPasswordContainer').classList.add('hidden');
+        document.getElementById('membershipSection').classList.add('hidden');
         document.getElementById('submitBtn').innerText = 'Create Member';
         document.getElementById('profile_preview').src = "../assets/images/default-avatar.png";
         
@@ -253,6 +295,53 @@ include "admin_header.php";
     function closeModal() {
         document.getElementById('userModal').classList.add('hidden');
         document.getElementById('userModal').classList.remove('flex');
+    }
+
+    async function applyMembership() {
+        const id       = document.getElementById('edit_id').value;
+        const duration = document.getElementById('membership_duration').value;
+        if (!id) return;
+
+        const btn = document.querySelector('#membershipSection button[onclick="applyMembership()"]');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+
+        try {
+            const res  = await fetch('admin_users_ajax.php?action=set_membership', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${id}&duration=${encodeURIComponent(duration)}`
+            });
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                showToast(data.message);
+                // Refresh the status badge without closing the modal
+                const userRes  = await fetch(`admin_users_ajax.php?action=list&edit_id=${id}`);
+                const userData = await userRes.json();
+                if (userData.status === 'success' && userData.users.length > 0) {
+                    const u = userData.users[0];
+                    const statusColors = { active: 'bg-emerald-500', inactive: 'bg-amber-400', expired: 'bg-red-400' };
+                    const st = u.membership_status || 'inactive';
+                    document.getElementById('membership_status_dot').className =
+                        `w-2.5 h-2.5 rounded-full ${statusColors[st] || 'bg-slate-400'}`;
+                    document.getElementById('membership_status_label').textContent =
+                        st.charAt(0).toUpperCase() + st.slice(1);
+                    document.getElementById('membership_renewal_label').textContent =
+                        u.renewal_date ? `Expires: ${u.renewal_date}` : 'No expiry set';
+                }
+                loadUsers(); // refresh the table in background
+            } else {
+                showToast(data.message, 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Failed to apply membership. Please try again.', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
     }
 
     async function sendNewPassword() {

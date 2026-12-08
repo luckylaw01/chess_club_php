@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Check input errors before querying the database
     if (empty($email_err) && empty($password_err)) {
         // Prepare a select statement
-        $sql = "SELECT id, username, email, password, first_name, last_name, role, profile_picture FROM users WHERE email = ?";
+        $sql = "SELECT id, username, email, password, first_name, last_name, role, profile_picture, membership_status, renewal_date FROM users WHERE email = ?";
 
         if ($stmt = $conn->prepare($sql)) {
             // Bind variables to the prepared statement as parameters
@@ -46,9 +46,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 // Check if email exists, if yes then verify password
                 if ($stmt->num_rows == 1) {
                     // Bind result variables
-                    $stmt->bind_result($id, $username, $db_email, $hashed_password, $first_name, $last_name, $role, $profile_picture);
+                    $stmt->bind_result($id, $username, $db_email, $hashed_password, $first_name, $last_name, $role, $profile_picture, $membership_status, $renewal_date);
                     if ($stmt->fetch()) {
                         if (password_verify($password, $hashed_password)) {
+                            // Auto-expire membership if renewal_date has passed
+                            if ($membership_status === 'active' && !empty($renewal_date) && strtotime($renewal_date) < strtotime('today')) {
+                                $conn->query("UPDATE users SET membership_status = 'expired' WHERE id = $id");
+                                $membership_status = 'expired';
+                            }
+
                             // Password is correct, so start a new session
                             // Store data in session variables
                             $_SESSION["loggedin"] = true;
@@ -59,6 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             $_SESSION["last_name"] = $last_name;
                             $_SESSION["role"] = $role;
                             $_SESSION["profile_picture"] = $profile_picture;
+                            $_SESSION["membership_status"] = $membership_status;
 
                             // Redirect user based on role
                             if ($_SESSION["role"] === 'admin') {

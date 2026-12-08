@@ -6,7 +6,7 @@ include 'includes/header.php';
 
 // Fetch dynamic courses from database
 $courses = [];
-$res = $conn->query("SELECT c.*, u.full_name as coach_name FROM academy_courses c LEFT JOIN users u ON c.coach_id = u.id ORDER BY c.created_at DESC");
+$res = $conn->query("SELECT c.*, u.id as coach_id, u.full_name as coach_name, u.profile_picture as coach_photo FROM academy_courses c LEFT JOIN users u ON c.coach_id = u.id ORDER BY c.created_at DESC");
 if ($res) {
     while ($row = $res->fetch_assoc()) {
         $courses[] = $row;
@@ -68,7 +68,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['enroll_course'])) {
                         <i class="fas fa-chess-knight"></i>
                     </div>
                     <h3 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white"><?php echo htmlspecialchars($course['title']); ?></h3>
-                    <p class="text-xs font-black uppercase tracking-widest text-brandGreen mb-4">Coach: <?php echo htmlspecialchars($course['coach_name']); ?></p>
+                    <!-- Coach avatar + name linking to public profile -->
+                    <?php if (!empty($course['coach_id'])): ?>
+                    <a href="coach_profile.php?id=<?php echo (int)$course['coach_id']; ?>" class="flex items-center gap-2 mb-4 group/coach">
+                        <?php if (!empty($course['coach_photo']) && file_exists(__DIR__ . '/' . $course['coach_photo'])): ?>
+                            <img src="<?php echo htmlspecialchars($course['coach_photo']); ?>" class="w-6 h-6 rounded-lg object-cover border border-brandGreen/40" alt="">
+                        <?php else: ?>
+                            <div class="w-6 h-6 rounded-lg bg-brandGreen/10 text-brandGreen flex items-center justify-center text-[10px] font-black">
+                                <?php echo strtoupper(substr($course['coach_name'] ?? 'C', 0, 1)); ?>
+                            </div>
+                        <?php endif; ?>
+                        <span class="text-xs font-black uppercase tracking-widest text-brandGreen group-hover/coach:underline"><?php echo htmlspecialchars($course['coach_name'] ?? 'Unknown Coach'); ?></span>
+                    </a>
+                    <?php else: ?>
+                    <p class="text-xs font-black uppercase tracking-widest text-brandGreen mb-4"><?php echo htmlspecialchars($course['coach_name'] ?? ''); ?></p>
+                    <?php endif; ?>
                     <p class="text-slate-500 dark:text-slate-400 mb-8 font-medium leading-relaxed flex-1 line-clamp-3">
                         <?php echo htmlspecialchars($course['description']); ?>
                     </p>

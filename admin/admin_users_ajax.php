@@ -107,7 +107,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && $action == "list") {
     $role = $conn->real_escape_string($_GET['role'] ?? '');
     $edit_id = (int)($_GET['edit_id'] ?? 0);
 
-    $sql = "SELECT id, username, email, first_name, last_name, role, elo_rating, created_at, profile_picture FROM users WHERE 1=1";
+    $sql = "SELECT id, username, email, first_name, last_name, role, elo_rating, created_at, profile_picture, membership_status, renewal_date FROM users WHERE 1=1";
 
     if ($edit_id > 0) {
         $sql .= " AND id = $edit_id";
@@ -297,6 +297,40 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $action == "delete") {
     } catch (Exception $e) {
         $conn->rollback();
         echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()]);
+    }
+    exit;
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && $action == "set_membership") {
+    $id       = (int)$_POST['id'];
+    $duration = $conn->real_escape_string($_POST['duration'] ?? '');
+
+    $validDurations = ['1m', '3m', '6m', '1y', 'deactivate'];
+    if (!in_array($duration, $validDurations)) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid duration.']);
+        exit;
+    }
+
+    if ($duration === 'deactivate') {
+        $sql = "UPDATE users SET membership_status = 'inactive', member_since = NULL, renewal_date = NULL WHERE id = $id";
+        $label = 'deactivated';
+    } else {
+        $today = date('Y-m-d');
+        $intervals = [
+            '1m' => '+1 month',
+            '3m' => '+3 months',
+            '6m' => '+6 months',
+            '1y' => '+1 year',
+        ];
+        $renewalDate = date('Y-m-d', strtotime($intervals[$duration]));
+        $sql = "UPDATE users SET membership_status = 'active', member_since = '$today', renewal_date = '$renewalDate' WHERE id = $id";
+        $label = 'activated';
+    }
+
+    if ($conn->query($sql)) {
+        echo json_encode(['status' => 'success', 'message' => "Membership $label successfully."]);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $conn->error]);
     }
     exit;
 }

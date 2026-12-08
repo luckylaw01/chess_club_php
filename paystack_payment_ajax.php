@@ -5,7 +5,9 @@ header('Content-Type: application/json');
 require_once 'includes/db_connect.php';
 require_once 'includes/paystack_gateway.php';
 
-if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+$action = strtolower(trim((string)($_POST['action'] ?? '')));
+
+if ($action !== 'verify' && (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true)) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized access.']);
     exit;
 }

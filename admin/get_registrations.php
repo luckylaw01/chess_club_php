@@ -70,38 +70,38 @@ if ($result->num_rows === 0) {
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="text-left border-collapse" style="min-width:1100px;width:100%">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-800/50">
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Name</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Phone</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">DOB</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Gender</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Club Type</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Club Name</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Category</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Guardian</th>
-                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Action</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:170px">Name</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:200px">Email</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:130px">Phone</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:135px">DOB</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:100px">Gender</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:115px">Club Type</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:150px">Club Name</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:110px">Category</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:135px">Guardian</th>
+                            <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400" style="min-width:130px">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                         <?php foreach ($participants as $participant): ?>
                             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
                                 <td class="px-4 py-4">
-                                    <input type="text" value="<?php echo htmlspecialchars($participant['full_name']); ?>" class="participant-field w-full bg-transparent border-none font-black text-slate-900 dark:text-white uppercase" data-field="full_name" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="text" value="<?php echo htmlspecialchars($participant['full_name']); ?>" class="participant-field bg-transparent border-none font-black text-slate-900 dark:text-white uppercase" style="min-width:160px;width:100%" data-field="full_name" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
-                                    <input type="email" value="<?php echo htmlspecialchars($participant['email']); ?>" class="participant-field w-full bg-transparent border-none text-slate-500" data-field="email" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="email" value="<?php echo htmlspecialchars($participant['email']); ?>" class="participant-field bg-transparent border-none text-slate-500" style="min-width:190px;width:100%" data-field="email" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
-                                    <input type="text" value="<?php echo htmlspecialchars($participant['phone']); ?>" class="participant-field w-full bg-transparent border-none text-slate-500" data-field="phone" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="text" value="<?php echo htmlspecialchars($participant['phone']); ?>" class="participant-field bg-transparent border-none text-slate-500" style="min-width:120px;width:100%" data-field="phone" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
-                                    <input type="date" value="<?php echo htmlspecialchars($participant['date_of_birth'] ?? ''); ?>" class="participant-field w-full bg-transparent border-none text-slate-500" data-field="date_of_birth" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="date" value="<?php echo htmlspecialchars($participant['date_of_birth'] ?? ''); ?>" class="participant-field bg-transparent border-none text-slate-500" style="min-width:125px;width:100%" data-field="date_of_birth" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
-                                    <select class="participant-field w-full bg-transparent border-none text-slate-500" data-field="gender" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <select class="participant-field bg-transparent border-none text-slate-500" style="min-width:90px;width:100%" data-field="gender" data-participant-id="<?php echo $participant['id']; ?>">
                                         <option value="">Choose</option>
                                         <option value="male" <?php echo ($participant['gender'] === 'male') ? 'selected' : ''; ?>>Male</option>
                                         <option value="female" <?php echo ($participant['gender'] === 'female') ? 'selected' : ''; ?>>Female</option>
@@ -109,16 +109,16 @@ if ($result->num_rows === 0) {
                                     </select>
                                 </td>
                                 <td class="px-4 py-4">
-                                    <select class="participant-field w-full bg-transparent border-none text-slate-500" data-field="club_type" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <select class="participant-field bg-transparent border-none text-slate-500" style="min-width:105px;width:100%" data-field="club_type" data-participant-id="<?php echo $participant['id']; ?>">
                                         <option value="chess" <?php echo (($participant['club_type'] ?? 'chess') === 'chess') ? 'selected' : ''; ?>>Chess Club</option>
                                         <option value="school" <?php echo (($participant['club_type'] ?? '') === 'school') ? 'selected' : ''; ?>>School Club</option>
                                     </select>
                                 </td>
                                 <td class="px-4 py-4">
-                                    <input type="text" value="<?php echo htmlspecialchars($participant['club_name'] ?? ''); ?>" class="participant-field w-full bg-transparent border-none text-slate-500" data-field="club_name" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="text" value="<?php echo htmlspecialchars($participant['club_name'] ?? ''); ?>" class="participant-field bg-transparent border-none text-slate-500" style="min-width:140px;width:100%" data-field="club_name" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
-                                    <select class="participant-field w-full bg-transparent border-none text-slate-500" data-field="category" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <select class="participant-field bg-transparent border-none text-slate-500" style="min-width:100px;width:100%" data-field="category" data-participant-id="<?php echo $participant['id']; ?>">
                                         <option value="Under 7" <?php echo (($participant['category'] ?? '') === 'Under 7') ? 'selected' : ''; ?>>Under 7</option>
                                         <option value="Under 9" <?php echo (($participant['category'] ?? '') === 'Under 9') ? 'selected' : ''; ?>>Under 9</option>
                                         <option value="Under 11" <?php echo (($participant['category'] ?? '') === 'Under 11') ? 'selected' : ''; ?>>Under 11</option>
@@ -130,12 +130,12 @@ if ($result->num_rows === 0) {
                                     </select>
                                 </td>
                                 <td class="px-4 py-4">
-                                    <input type="text" value="<?php echo htmlspecialchars($participant['guardian_phone'] ?? ''); ?>" class="participant-field w-full bg-transparent border-none text-slate-500" data-field="guardian_phone" data-participant-id="<?php echo $participant['id']; ?>">
+                                    <input type="text" value="<?php echo htmlspecialchars($participant['guardian_phone'] ?? ''); ?>" class="participant-field bg-transparent border-none text-slate-500" style="min-width:125px;width:100%" data-field="guardian_phone" data-participant-id="<?php echo $participant['id']; ?>">
                                 </td>
                                 <td class="px-4 py-4">
                                     <div class="flex gap-2">
-                                        <button type="button" onclick="updateParticipant(<?php echo $participant['id']; ?>)" class="px-3 py-2 rounded-xl bg-brandGreen/10 text-brandGreen font-black uppercase text-[10px] tracking-widest">Save</button>
-                                        <button type="button" onclick="deleteParticipant(<?php echo $participant['id']; ?>, <?php echo $tid; ?>)" class="px-3 py-2 rounded-xl bg-red-50 text-red-500 font-black uppercase text-[10px] tracking-widest">Remove</button>
+                                        <button type="button" onclick="updateParticipant(<?php echo $participant['id']; ?>)" class="px-3 py-2 rounded-xl bg-brandGreen/10 text-brandGreen font-black uppercase text-[10px] tracking-widest whitespace-nowrap">Save</button>
+                                        <button type="button" onclick="deleteParticipant(<?php echo $participant['id']; ?>, <?php echo $tid; ?>)" class="px-3 py-2 rounded-xl bg-red-50 text-red-500 font-black uppercase text-[10px] tracking-widest whitespace-nowrap">Remove</button>
                                     </div>
                                 </td>
                             </tr>
